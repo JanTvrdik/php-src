@@ -1721,6 +1721,47 @@ PHP_FUNCTION(get_shutdown_functions)
 }
 /* }}} */
 
+/* {{{ Unregister a user-level function to be called on request termination */
+PHP_FUNCTION(unregister_shutdown_function)
+{
+	php_shutdown_function_entry shutdown_function_entry = {
+		.fci_cache = empty_fcall_info_cache,
+		.params = NULL,
+		.param_count = 0,
+	};
+	zend_fcall_info fci;
+
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_FUNC_NO_TRAMPOLINE_FREE(fci, shutdown_function_entry.fci_cache)
+	ZEND_PARSE_PARAMETERS_END();
+
+	if (!BG(user_shutdown_function_names) || zend_hash_num_elements(BG(user_shutdown_function_names)) == 0) {
+		/* Free potential trampoline */
+		zend_release_fcall_info_cache(&shutdown_function_entry.fci_cache);
+		RETURN_FALSE;
+	}
+
+	/* Find and remove matching shutdown function */
+	zend_ulong key;
+	zval *entry_zval;
+	bool found = false;
+
+	ZEND_HASH_FOREACH_NUM_KEY_VAL(BG(user_shutdown_function_names), key, entry_zval) {
+		php_shutdown_function_entry *entry = Z_PTR_P(entry_zval);
+		if (zend_fcc_equals(&shutdown_function_entry.fci_cache, &entry->fci_cache)) {
+			zend_hash_index_del(BG(user_shutdown_function_names), key);
+			found = true;
+			break;
+		}
+	} ZEND_HASH_FOREACH_END();
+
+	/* Free potential trampoline */
+	zend_release_fcall_info_cache(&shutdown_function_entry.fci_cache);
+
+	RETURN_BOOL(found);
+}
+/* }}} */
+
 PHPAPI bool register_user_shutdown_function(const char *function_name, size_t function_len, php_shutdown_function_entry *shutdown_function_entry) /* {{{ */
 {
 	if (!BG(user_shutdown_function_names)) {

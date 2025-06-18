@@ -2004,6 +2004,8 @@ function forward_static_call_array(callable $callback, array $args): mixed {}
 
 function register_shutdown_function(callable $callback, mixed ...$args): void {}
 
+function unregister_shutdown_function(callable $callback): bool {}
+
 /**
  * @return array<int, array{function: callable, args: array}>
  */
