@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: dfd7d2cfd31312f7f6c5074c10cab54e9d1fbccc */
+ * Stub hash: 88f7672ac52ffa925afc0d6b97584836397c0171 */
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_set_time_limit, 0, 1, _IS_BOOL, 0)
 	ZEND_ARG_TYPE_INFO(0, seconds, IS_LONG, 0)
@@ -481,6 +481,8 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_register_shutdown_function, 0, 1
 	ZEND_ARG_TYPE_INFO(0, callback, IS_CALLABLE, 0)
 	ZEND_ARG_VARIADIC_TYPE_INFO(0, args, IS_MIXED, 0)
 ZEND_END_ARG_INFO()
+
+#define arginfo_get_shutdown_functions arginfo_ob_list_handlers
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_MASK_EX(arginfo_highlight_file, 0, 1, MAY_BE_STRING|MAY_BE_BOOL)
 	ZEND_ARG_TYPE_INFO(0, filename, IS_STRING, 0)
@@ -2422,6 +2424,7 @@ ZEND_FUNCTION(call_user_func_array);
 ZEND_FUNCTION(forward_static_call);
 ZEND_FUNCTION(forward_static_call_array);
 ZEND_FUNCTION(register_shutdown_function);
+ZEND_FUNCTION(get_shutdown_functions);
 ZEND_FUNCTION(highlight_file);
 ZEND_FUNCTION(php_strip_whitespace);
 ZEND_FUNCTION(highlight_string);
@@ -3016,6 +3019,7 @@ static const zend_function_entry ext_functions[] = {
 	ZEND_FE(forward_static_call, arginfo_forward_static_call)
 	ZEND_FE(forward_static_call_array, arginfo_forward_static_call_array)
 	ZEND_FE(register_shutdown_function, arginfo_register_shutdown_function)
+	ZEND_FE(get_shutdown_functions, arginfo_get_shutdown_functions)
 	ZEND_FE(highlight_file, arginfo_highlight_file)
 	ZEND_RAW_FENTRY("show_source", zif_highlight_file, arginfo_show_source, 0, NULL, NULL)
 	ZEND_FE(php_strip_whitespace, arginfo_php_strip_whitespace)

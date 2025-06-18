@@ -2004,6 +2004,11 @@ function forward_static_call_array(callable $callback, array $args): mixed {}
 
 function register_shutdown_function(callable $callback, mixed ...$args): void {}
 
+/**
+ * @return array<int, array{function: callable, args: array}>
+ */
+function get_shutdown_functions(): array {}
+
 /** @refcount 1 */
 function highlight_file(string $filename, bool $return = false): string|bool {}
 

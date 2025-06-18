@@ -1686,6 +1686,41 @@ PHP_FUNCTION(register_shutdown_function)
 }
 /* }}} */
 
+/* {{{ Return an array of all registered shutdown functions */
+PHP_FUNCTION(get_shutdown_functions)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+
+	if (!BG(user_shutdown_function_names) || zend_hash_num_elements(BG(user_shutdown_function_names)) == 0) {
+		RETURN_EMPTY_ARRAY();
+	}
+
+	array_init(return_value);
+
+	php_shutdown_function_entry *entry;
+	ZEND_HASH_FOREACH_PTR(BG(user_shutdown_function_names), entry) {
+		zval function_info;
+		array_init(&function_info);
+
+		/* Get the callable */
+		zval callable;
+		zend_get_callable_zval_from_fcc(&entry->fci_cache, &callable);
+		add_assoc_zval(&function_info, "function", &callable);
+
+		/* Get the arguments */
+		zval args;
+		array_init(&args);
+		for (uint32_t i = 0; i < entry->param_count; i++) {
+			add_next_index_zval(&args, &entry->params[i]);
+			Z_TRY_ADDREF(entry->params[i]);
+		}
+		add_assoc_zval(&function_info, "args", &args);
+
+		add_next_index_zval(return_value, &function_info);
+	} ZEND_HASH_FOREACH_END();
+}
+/* }}} */
+
 PHPAPI bool register_user_shutdown_function(const char *function_name, size_t function_len, php_shutdown_function_entry *shutdown_function_entry) /* {{{ */
 {
 	if (!BG(user_shutdown_function_names)) {
